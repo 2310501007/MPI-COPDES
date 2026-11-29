@@ -1,0 +1,523 @@
+/* =========================================================
+   MPI COPDES — Revisi 2: tampilan umum & navigasi
+   1) warna berbeda untuk setiap kotak informasi
+   2) satu sistem navigasi halaman (bilah bawah) yang seragam
+   3) satu jenis kontrol slide pada seluruh PPT
+   4) flip card untuk informasi tambahan
+   5) slide mengikuti tinggi isinya (tidak ada ruang kosong berlebihan)
+   ========================================================= */
+:root{
+  --t1:#7C3AED;--t1b:#F3EEFF;
+  --t2:#2563EB;--t2b:#EAF1FF;
+  --t3:#0D9488;--t3b:#E2F6F3;
+  --t4:#D97706;--t4b:#FFF3E0;
+  --t5:#DB2777;--t5b:#FDEBF4;
+  --t6:#16A34A;--t6b:#E8F7EE;
+}
+
+/* ---------- 1. Palet nada per kotak (berulang setiap 6 kotak) ---------- */
+:is(.tiles4,.comp3,.el-grid,.steps4,.guide,.sum-list,.mats,.res-stats,.tips,.team,.ct-rows,.sl-pr6,.sl-flips,.sl-letters,.sl-mini3,.hub3)>*{--tc:var(--t1);--tb:var(--t1b)}
+:is(.tiles4,.comp3,.el-grid,.steps4,.guide,.sum-list,.mats,.res-stats,.tips,.team,.ct-rows,.sl-pr6,.sl-flips,.sl-letters,.sl-mini3,.hub3)>*:nth-child(6n+2){--tc:var(--t2);--tb:var(--t2b)}
+:is(.tiles4,.comp3,.el-grid,.steps4,.guide,.sum-list,.mats,.res-stats,.tips,.team,.ct-rows,.sl-pr6,.sl-flips,.sl-letters,.sl-mini3,.hub3)>*:nth-child(6n+3){--tc:var(--t3);--tb:var(--t3b)}
+:is(.tiles4,.comp3,.el-grid,.steps4,.guide,.sum-list,.mats,.res-stats,.tips,.team,.ct-rows,.sl-pr6,.sl-flips,.sl-letters,.sl-mini3,.hub3)>*:nth-child(6n+4){--tc:var(--t4);--tb:var(--t4b)}
+:is(.tiles4,.comp3,.el-grid,.steps4,.guide,.sum-list,.mats,.res-stats,.tips,.team,.ct-rows,.sl-pr6,.sl-flips,.sl-letters,.sl-mini3,.hub3)>*:nth-child(6n+5){--tc:var(--t5);--tb:var(--t5b)}
+:is(.tiles4,.comp3,.el-grid,.steps4,.guide,.sum-list,.mats,.res-stats,.tips,.team,.ct-rows,.sl-pr6,.sl-flips,.sl-letters,.sl-mini3,.hub3)>*:nth-child(6n+6){--tc:var(--t6);--tb:var(--t6b)}
+
+/* kotak biasa */
+:is(.as,.g-item,.sum,.mat,.rs,.tip,.tm){background:linear-gradient(180deg,var(--tb) 0,#fff 78%);border-color:color-mix(in srgb,var(--tc) 28%,#fff);border-top:4px solid var(--tc)}
+.g-item{border-top-width:1px;border-left:5px solid var(--tc)}
+.ct-r{background:var(--tb);border-left:5px solid var(--tc)}
+.ct-r>b{color:var(--tc)}
+/* ikon & nomor mengikuti nada kotak */
+:is(.t4-ico,.elc-ico,.as-ico,.g-ico,.sum-ico,.mat-ico,.rs-ico,.av,.c3-n){background:var(--tc);color:#fff}
+.mat-ico{box-shadow:0 18px 30px -16px color-mix(in srgb,var(--tc) 85%,transparent)}
+.tip-n,.tip.open .tip-n{background:var(--tc);color:#fff}
+.tip.open{border-color:var(--tc);background:var(--tb)}
+.tip-ico{color:var(--tc)}
+.as-n,.sum-n{color:color-mix(in srgb,var(--tc) 22%,#fff)}
+.steps4 .as b,.steps4 .as-n{color:var(--tc)}
+.steps4 .as-n{color:color-mix(in srgb,var(--tc) 30%,#fff)}
+.mat::after{background:var(--tb)}
+.mat-n{color:var(--tc);border-color:color-mix(in srgb,var(--tc) 35%,#fff)}
+.mat-fmt{background:var(--tb);color:var(--tc)}
+.mat-go{color:var(--tc)}
+.mat:hover{border-color:var(--tc)}
+.rs.ok .rs-ico{background:var(--ok)}
+/* dashboard: kartu samping berwarna berbeda, kartu Materi tetap kuning */
+.hub3>.hc:not(.hc-mat){background:linear-gradient(165deg,var(--tb) 0,#fff 85%);border-color:color-mix(in srgb,var(--tc) 30%,#fff);border-top:4px solid var(--tc)}
+.hub3>.hc:not(.hc-mat) .hc-ico{background:var(--tc);color:#fff}
+.hub3>.hc-a{--tc:var(--t2);--tb:var(--t2b)}
+.hub3>.hc-b{--tc:var(--t3);--tb:var(--t3b)}
+.hub3>.hc-c{--tc:var(--t5);--tb:var(--t5b)}
+.hub3>.hc-d{--tc:var(--t1);--tb:var(--t1b)}
+/* slide: huruf formula berwarna berbeda */
+.sl-letters>div{border-top:4px solid var(--tc);background:linear-gradient(180deg,var(--tb),#fff 80%)}
+.sl-letters span{background:var(--tc)}
+.sl-letters b{color:var(--tc)}
+
+/* dialog komik: warna berbeda menurut fungsinya */
+.comic.c-penjelasan{box-shadow:6px 6px 0 var(--t2)}
+.comic.c-penguatan{box-shadow:6px 6px 0 var(--t6)}
+.comic.c-transisi{box-shadow:6px 6px 0 var(--t1)}
+.comic.c-arahan{box-shadow:6px 6px 0 var(--t5)}
+@media (max-width:640px){
+  .comic.c-penjelasan{box-shadow:4px 4px 0 var(--t2)}
+  .comic.c-penguatan{box-shadow:4px 4px 0 var(--t6)}
+  .comic.c-transisi{box-shadow:4px 4px 0 var(--t1)}
+  .comic.c-arahan{box-shadow:4px 4px 0 var(--t5)}
+}
+
+/* ---------- 2. Bilah navigasi halaman (satu-satunya navigasi Sebelumnya/Selanjutnya) ---------- */
+#bot{width:min(880px,calc(100% - 24px))}
+.bot-in{gap:12px}
+.nb{min-width:0;max-width:300px;text-align:left;padding:9px 16px}
+.nb-t{display:grid;line-height:1.15;min-width:0}
+.nb-t small{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.72}
+.nb-t b{font-family:var(--hf);font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb.nx .nb-t{text-align:right}
+.nb-sp{width:150px}
+.bot-mid{flex:1;min-width:0;display:grid;justify-items:center;gap:5px}
+.bot-mid small{font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dots i.past{background:#B9A6EE}
+@media (max-width:760px){
+  .nb .nb-t{display:grid}
+  .nb-t b{display:none}
+  .nb-t small{font-size:12.5px;letter-spacing:0;text-transform:none;opacity:1}
+  .nb-sp{width:110px}
+}
+@media (max-width:480px){
+  .nb .nb-t{display:none}
+  .nb{padding:11px 14px}
+  .nb-sp{width:46px}
+}
+.nav-hint{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- 3. Deck / PPT: satu jenis kontrol slide ---------- */
+/* slide ditumpuk dalam grid sehingga tinggi panggung = isi slide tertinggi (tanpa terpotong / kosong) */
+.deck-stage{display:grid;aspect-ratio:auto;min-height:clamp(340px,40vw,520px)}
+.slide{position:relative;inset:auto;grid-area:1/1;display:flex;align-items:center;visibility:hidden;pointer-events:none;padding:clamp(22px,3.4vw,44px) clamp(22px,4vw,56px)}
+.slide.on{visibility:visible;pointer-events:auto}
+.deck-ctrl{display:flex;align-items:center;gap:10px;padding:2px 4px 8px}
+.dc-b{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--royal);font-weight:800;font-size:13.5px;flex:none;transition:border-color .2s,background .2s}
+.dc-b:hover:not(:disabled){border-color:var(--royal);background:var(--ice2)}
+.dc-b:disabled{opacity:.4;cursor:not-allowed}
+.deck-dots{display:flex;gap:6px;flex-wrap:wrap}
+.deck-dots button{width:32px;height:32px;padding:0;border-radius:10px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:800;font-size:12.5px;color:var(--muted);transition:all .2s}
+.deck-dots button.seen{background:var(--okbg);border-color:#BDE7D8;color:var(--ok)}
+.deck-dots button.on{background:var(--grad);border-color:transparent;color:#fff}
+.deck-lbl{flex:1;min-width:0;text-align:center;font-family:var(--hf);font-weight:600;font-size:14px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){
+  .slide{padding:24px 20px}
+  .deck-lbl{display:none}
+  .deck-dots{flex:1;justify-content:center}
+  .dc-b span{display:none}
+  .sl-mini3,.sl-pr6,.sl-flips{grid-template-columns:1fr!important}
+}
+
+/* ---------- 4. Isi tambahan pada slide ---------- */
+.sl-steps .st-t{display:grid;line-height:1.2;width:auto;height:auto;border-radius:0;background:none;color:#fff;place-items:start;font-weight:400}
+.sl-steps .st-t small{font-size:13px;font-weight:700;color:rgba(255,255,255,.75)}
+.sl-good{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--okbg);border-left:4px solid var(--ok)}
+.sl-good small{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--ok)}
+.sl-good span{color:var(--navy);font-weight:600}
+.sl-ex.lite span{font-weight:600;font-size:14.5px;line-height:1.55}
+.sl-q{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--t2b);border-left:4px solid var(--t2)}
+.sl-q small{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--t2)}
+.sl-q span{font-weight:700;color:var(--navy)}
+.sl-mini3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.sl-mini3>div{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-top:3px solid color-mix(in srgb,var(--tc) 55%,#fff)}
+.sl-mini3 span{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 55%,#fff);color:#fff}
+.sl-mini3 b{font-family:var(--hf);font-weight:600;color:#fff}
+.sl-mini3 small{color:rgba(255,255,255,.78);font-size:13px;line-height:1.4}
+.sl-pr6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.sl-flips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:8px}
+.dark .sl-p{margin-bottom:12px}
+
+/* ---------- 5. Flip card ---------- */
+.flip{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left;perspective:1100px;cursor:pointer;color:inherit;font:inherit;border-radius:22px}
+.flip-in{position:relative;display:grid;height:100%;border-radius:inherit;transform-style:preserve-3d;transition:transform .65s var(--ease)}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.flip-f,.flip-b{grid-area:1/1;position:relative;display:flex;flex-direction:column;gap:6px;min-height:100%;padding:20px;border-radius:inherit;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:linear-gradient(180deg,var(--tb,var(--ice)) 0,#fff 80%);border:1px solid color-mix(in srgb,var(--tc,var(--royal)) 28%,#fff);border-top:4px solid var(--tc,var(--royal));box-shadow:var(--sh)}
+.flip-b{transform:rotateY(180deg);background:var(--tb,var(--ice));border-color:var(--tc,var(--royal))}
+.flip:hover .flip-f{box-shadow:var(--sh-lg)}
+.flip:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.flip-hint{margin-top:auto;padding-top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tc,var(--royal))}
+.flip-b .kick{color:var(--tc,var(--royal));margin:0}
+.flip-b p{margin:0 0 4px;font-size:14.5px;color:var(--txt)}
+.flip-b small{font-size:12.5px;color:var(--muted);font-weight:700}
+.flip-b b{font-family:var(--hf);font-size:16px;color:var(--navy)}
+.fb-q{font-weight:700;color:var(--navy)!important}
+/* varian: kartu di halaman materi */
+.flip:is(.t4,.c3,.elc){padding:0;background:none;border:0;box-shadow:none;display:block}
+.flip.c3 .flip-f{padding-left:74px}
+.flip.c3 .c3-n{position:absolute;left:18px;top:18px}
+.flip.t4 .flip-f p,.flip.elc .flip-f p{margin:0;color:var(--txt);font-size:14.5px}
+.flip.t4 .flip-f b,.flip.elc .flip-f b,.flip.c3 .flip-f b{font-family:var(--hf);font-size:17px;color:var(--navy)}
+/* varian: kartu di dalam slide gelap (enam prinsip) */
+.flip.pr6{border-radius:16px}
+.flip.pr6 .flip-f{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-top:3px solid color-mix(in srgb,var(--tc) 60%,#fff);box-shadow:none}
+.flip.pr6 .flip-f b{font-family:var(--hf);font-weight:600;color:#fff;font-size:15px;flex:1;min-width:0}
+.flip.pr6 .pr-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 60%,#fff);color:#fff;flex:none}
+.flip.pr6 .flip-hint{color:rgba(255,255,255,.75);margin:0;padding:0;width:100%}
+.flip.pr6 .flip-b{padding:12px 14px;background:#fff;box-shadow:none}
+.flip.pr6 .flip-b p{font-size:13.5px;line-height:1.45}
+.flip.pr6 .flip-b .flip-hint{color:var(--tc)}
+/* varian: memilih formula */
+.flip.sfl{border-radius:18px}
+.flip.sfl .flip-f{align-items:center;text-align:center;justify-content:center}
+.flip.sfl .fl-big{font-family:var(--hf);font-weight:800;font-size:clamp(28px,3.4vw,40px);letter-spacing:.08em;line-height:1;color:var(--tc)}
+.flip.sfl .flip-f b{font-family:var(--hf);font-weight:600;font-size:14.5px;color:var(--navy)}
+.flip.sfl .flip-hint{margin:auto auto 0}
+@media (prefers-reduced-motion:reduce){.flip-in{transition:none}}
+.flip.pr6 .flip-b b{font-size:14px;color:var(--tc)}
+@media (max-width:760px){.deck-tip{display:block}.deck-tip svg{display:inline;vertical-align:-2px;margin-right:4px}}
+
+/* =========================================================
+   Revisi Materi 1 · Copywriting
+   ========================================================= */
+/* ---------- Poster Radjak "Gratis Upgrade 1 Kelas Rawat Inap" (sesuai PPT) ---------- */
+.up{gap:7px}
+.up .p-top{text-transform:none;letter-spacing:0}
+.pu-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#7CE6CC;border:1px solid #3FB6A0;color:#173B5C;font-size:10px;font-weight:800}
+.pu-badge svg{color:#E5484D}
+.up .pu-head b{font-size:clamp(30px,3.6vw,42px)}
+.up .pu-head span{font-size:clamp(12px,1.4vw,15px);color:#3B0A7A}
+.up .pu-body{gap:4px}
+.up .pu-body em{border-radius:2px;background:#3B0A7A;font-weight:600;font-size:10px;padding:4px 10px}
+.up .pu-body i{font-family:var(--hf);font-weight:700;font-style:italic;font-size:10.5px;color:#3B0A7A}
+.up .pu-snk{border:1.5px solid #1F1A2E;border-radius:10px;padding:6px 10px;gap:3px}
+.up .pu-snk b{font-family:var(--hf);font-size:10.5px;color:#3B0A7A}
+.pu-snk-l{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:8.6px;color:#1F1A2E;line-height:1.3}
+.pu-snk-l span{display:flex;gap:3px;align-items:flex-start}
+.pu-snk-l span:last-child{grid-column:1/-1}
+.pu-snk-l svg{flex:none;margin-top:1px}
+.up .p-cta.wa{border-radius:999px;font-weight:600}
+/* bingkai sorotan berwarna (headline merah · body copy kuning · CTA oranye) */
+.poster-wrap:is(.hl-h,.hl-b,.hl-c) [data-part]{animation:none;box-shadow:none;border-radius:3px;outline-width:3px}
+.poster-wrap.hl-h [data-part=h]{outline-color:#E5484D}
+.poster-wrap.hl-b [data-part=b]{outline-color:#F6C14A}
+.poster-wrap.hl-c [data-part=c]{outline-color:#F97316}
+
+/* ---------- Slide Komponen Copywriting (tata letak PPT) ---------- */
+.kc{grid-template-columns:1.25fr .85fr;gap:clamp(20px,3vw,40px)}
+.kc-l{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kc-title{align-self:flex-start;padding:10px 18px;background:#3B0A7A;color:#EFE7FF;font-family:var(--hf);font-weight:800;font-size:clamp(24px,3vw,40px);letter-spacing:.01em;line-height:1.1}
+.kc-sub{margin:0;font-size:clamp(15px,1.6vw,20px);color:rgba(255,255,255,.92)}
+.kc-pills{display:grid;gap:14px;margin-top:6px}
+.kc-pills>div{display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:20px;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.8);box-shadow:5px 5px 0 rgba(30,8,70,.35)}
+.kc-pills span{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#3B0A7A;border:2px solid #C4B5FD;color:#fff;font-family:var(--hf);font-weight:800}
+.kc-pills b{font-family:var(--hf);font-weight:800;font-size:clamp(20px,2.4vw,32px);color:#fff;line-height:1.15}
+.kc-pills i,.kc-tag i{font-weight:500}
+.kc-tag{align-self:flex-start;display:grid;line-height:1.1;padding:8px 18px 10px;background:#3B0A7A}
+.kc-tag small{font-size:15px;color:rgba(255,255,255,.85)}
+.kc-tag b{font-family:var(--hf);font-weight:800;font-size:clamp(26px,3vw,40px);color:#fff}
+.kc-def{margin:0;padding-left:14px;border-left:5px solid #fff;font-size:clamp(15px,1.6vw,19px);line-height:1.45;color:#fff}
+.kc-def b{font-weight:700}
+.kc-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.kc-box{position:relative;padding:24px 16px 14px;border-radius:18px;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.08)}
+.kc-lab{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 16px;background:#fff;color:#3B0A7A;font-family:var(--hf);font-weight:700;font-size:14px}
+.kc-box p,.kc-box li{margin:0;color:#fff;font-size:14.5px;line-height:1.45}
+.kc-box ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.kc-ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:14px 18px;border-radius:18px;background:#fff;border-left:6px solid var(--hc)}
+.kc-ex-l{color:#3B0A7A;font-size:15px;line-height:1.3}
+.kc-ex-v{display:grid;gap:6px;justify-items:center;min-width:0}
+.kc-ex-v .pu-body,.kc-ex-v .pu-snk{width:100%}
+.kc-ex-v .pu-snk-l{font-size:9.5px}
+.kc-ex-v .p-cta{width:100%;font-size:12px}
+@media (max-width:760px){
+  .kc{grid-template-columns:1fr}
+  .kc-2,.kc-ex{grid-template-columns:1fr}
+}
+
+/* ---------- Flip card tahap formula (AIDA/PAS/BAB) ---------- */
+.sl-stages{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin-top:4px}
+.flip.stg .flip-f{align-items:center;text-align:center;padding:16px 14px}
+.flip.stg .flip-f b{font-family:var(--hf);font-weight:700;font-size:17px;color:var(--tc)}
+.flip.stg .flip-f p{margin:0;font-size:13.5px;line-height:1.4;color:var(--txt)}
+.flip.stg .flip-b{padding:16px 14px}
+.flip.stg .flip-b .fb-q{font-size:14px;line-height:1.45}
+.stg-l{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--tc);color:#fff;font-family:var(--hf);font-weight:800;font-size:22px}
+.stg-t{display:grid;gap:1px;width:100%;margin-top:4px;padding:7px 9px;border-radius:10px;background:#fff;border:1px dashed color-mix(in srgb,var(--tc) 45%,#fff);font-size:12.5px;font-weight:700;color:var(--navy);line-height:1.35}
+.stg-t small{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--tc)}
+:is(.sl-stages)>*{--tc:var(--t1);--tb:var(--t1b)}
+.sl-stages>*:nth-child(2){--tc:var(--t2);--tb:var(--t2b)}
+.sl-stages>*:nth-child(3){--tc:var(--t3);--tb:var(--t3b)}
+.sl-stages>*:nth-child(4){--tc:var(--t4);--tb:var(--t4b)}
+@media (max-width:760px){.sl-stages{grid-auto-flow:row;grid-template-columns:1fr}}
+
+/* ---------- Penerapan AIDA: kartu & poster memakai warna yang sama ---------- */
+.apf-list{display:grid;gap:12px;align-content:start}
+.flip.apf .flip-f{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.flip.apf .flip-f .flip-hint{grid-column:2}
+.apf-c{display:grid;gap:4px}
+.apf-c .kick{color:var(--tc);margin:0}
+.apf-c .fb-q{font-size:15px;line-height:1.4}
+.apf-c small{color:var(--muted);font-weight:700;font-size:12.5px;display:inline-flex;gap:4px;align-items:center}
+.aida-map [data-part]{position:relative;outline:2px dashed var(--pc);outline-offset:3px;border-radius:6px;transition:outline-color .3s,box-shadow .3s}
+.aida-map [data-part]::after{content:attr(data-tag);position:absolute;top:-10px;left:-8px;z-index:2;width:20px;height:20px;border-radius:50%;background:var(--pc);color:#fff;font:800 11px/20px var(--hf);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.aida-map [data-part=a1]{--pc:#E5484D}
+.aida-map [data-part=i]{--pc:#6D28D9}
+.aida-map [data-part=d]{--pc:#D98A17}
+.aida-map [data-part=a2]{--pc:#1A9C78}
+.aida-map.f-a1 [data-part=a1],.aida-map.f-i [data-part=i],.aida-map.f-d [data-part=d],.aida-map.f-a2 [data-part=a2]{outline-style:solid;outline-width:3px;box-shadow:0 0 0 7px color-mix(in srgb,var(--pc) 22%,transparent)}
+.aida-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.aida-leg span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--tc)}
+.aida-leg i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#fff;font-style:normal;font-size:11px}
+.kc-title{font-size:clamp(20px,2.45vw,34px);white-space:nowrap}
+.flip-b small b{font-family:inherit;font-size:inherit;color:var(--navy)}
+@media (max-width:760px){.kc-title{white-space:normal}}
+@media (max-width:760px){
+  .sl-in,.sl-split{height:auto}
+  .sl-poster .post{aspect-ratio:auto;height:auto}
+  .sl-poster .p-ill{flex:none;height:130px}
+}
+
+/* =========================================================
+   Revisi Materi 2 · Desain Visual
+   ========================================================= */
+/* ---------- A. Elemen dasar + contoh dalam satu kesatuan ---------- */
+.el-merge{align-items:start}
+.elf-list{display:grid;gap:12px}
+.flip.elf .apf-c b{font-family:var(--hf);font-size:18px;color:var(--navy)}
+.elf-d{color:var(--txt);font-size:14.5px}
+.el-merge .hs-dot,.el-merge .hs-dot.seen{background:var(--tc);color:#fff}
+.el-merge .hs-dot.seen::after{display:none}
+.el-merge .hs-dot.sel{background:var(--tc);color:#fff;transform:scale(1.25);box-shadow:0 0 0 6px color-mix(in srgb,var(--tc) 30%,transparent)}
+
+/* ---------- B. Mini feed untuk contoh visual prinsip ---------- */
+.mp{--mc:#6D28D9;--mt:#2E1065;font-size:10px;position:relative;display:flex;flex-direction:column;gap:.5em;aspect-ratio:4/5;padding:0 .9em .9em;border-radius:.9em;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);overflow:hidden;text-align:left;font-family:var(--bf);line-height:1.25}
+.mp-band{display:flex;align-items:center;gap:.4em;margin:0 -.9em;padding:.6em .9em;background:var(--mc);color:#fff;font-size:.72em;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.mp-h{font-family:var(--hf);font-weight:800;font-size:1.45em;line-height:1.1;color:var(--mt)}
+.mp-d{font-size:.8em;font-weight:700;color:#5B3CC4}
+.mp-ill{position:relative;flex:1;min-height:2.5em;border-radius:.7em;overflow:hidden}
+.mp-ill svg{position:absolute;inset:0;width:100%;height:100%}
+.mp-box{display:grid;gap:.15em;padding:.55em .7em;border-radius:.7em;background:var(--ice);border-left:.35em solid var(--mc);font-size:.8em;color:var(--txt)}
+.mp-poli{font-size:1.1em;color:var(--mt)}
+.mp-cta{text-align:center;padding:.5em;border-radius:.6em;background:var(--mc);color:#fff;font-weight:800;font-size:.8em}
+.mp.sm{font-size:9px}
+.mp.xs{font-size:5.2px;border-radius:6px}
+.mp.big{font-size:15px;max-width:330px;width:100%;margin:0 auto}
+/* kurang tepat: hierarki datar */
+.mp.flat :is(.mp-h,.mp-d,.mp-poli,.mp-box,.mp-cta){font-family:var(--bf);font-size:.78em;font-weight:600;color:#4B4560;letter-spacing:0}
+/* kurang tepat: kontras rendah */
+.mp.lowc .mp-band,.mp.lowc .mp-cta{background:#F7EEDD;color:#E6D8BF}
+.mp.lowc :is(.mp-h,.mp-d,.mp-poli,.mp-box,.mp-p,.mp-jam){color:#EADFC9}
+.mp.lowc .mp-box{background:#FCF8EF;border-color:#F3E7D3}
+/* kurang tepat: tidak seimbang */
+.mp.unbal>:not(.mp-band){align-self:flex-start;width:52%}
+/* kurang tepat: informasi berkaitan berjauhan */
+.mp.far .mp-box{display:contents}
+.mp.far>*,.mp.far .mp-box>*{order:4}
+.mp.far .mp-band{order:0}.mp.far .mp-h{order:1}.mp.far .mp-poli{order:2;font-size:.85em}.mp.far .mp-d{order:2}
+.mp.far .mp-p{order:4;font-size:.75em}.mp.far .mp-cta{order:5}.mp.far .mp-jam{order:6;align-self:flex-end;font-size:.72em;color:var(--muted)}
+/* kurang tepat: gaya tidak konsisten di dalam satu feed */
+.mp.mixed .mp-h{font-family:Georgia,serif;color:#C0262D}
+.mp.mixed .mp-d{font-family:"Courier New",monospace;color:#0F766E}
+.mp.mixed .mp-poli{font-family:"Great Vibes",cursive;font-size:1.35em;color:#C2410C}
+.mp.mixed .mp-cta{background:#0EA5E9;border-radius:0;font-family:Georgia,serif}
+/* kurang tepat: tema berbeda antarunggahan (pengulangan & konsistensi) */
+.mp.thg{--mc:#15803D;--mt:#14532D}.mp.thg .mp-h{font-family:Georgia,serif;font-style:italic}.mp.thg .mp-cta{border-radius:0}
+.mp.tho{--mc:#EA580C;--mt:#7C2D12}.mp.tho .mp-h{font-family:"Great Vibes",cursive;font-weight:400;font-size:1.9em}.mp.tho .mp-band{justify-content:flex-end}
+/* kurang tepat: keterbacaan rendah */
+.mp.lng .mp-p{font-size:.62em;line-height:1.25}
+.mp.lng .mp-h{font-size:1.05em}
+.mp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+
+/* slide prinsip: contoh tepat vs kurang tepat */
+.pr-sl{grid-template-columns:.9fr 1.1fr}
+.vs2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.vs-c{display:grid;gap:8px;justify-items:center;padding:12px;border-radius:16px;background:var(--okbg);border:2px solid #BDE7D8}
+.vs-c.bad{background:var(--badbg);border-color:#F1C2C2}
+.vs-c .mp{width:100%;max-width:190px}
+.vs-c .mp-row{width:100%}
+.vs-c .mp-row .mp{max-width:none}
+.vs-c>p{margin:0;font-size:13px;line-height:1.4;color:var(--txt);text-align:center}
+.vs-c .cf-l{background:#fff}
+@media (max-width:760px){.pr-sl{grid-template-columns:1fr}.vs2{gap:8px}.vs-c{padding:8px}}
+
+/* perbandingan Feed A vs Feed B */
+.cmp6{display:grid;gap:18px}
+.cmp6-tabs{flex-wrap:wrap;justify-content:center}
+.cmp6-tabs .seg-b.on{background:var(--tc);color:#fff}
+.cmp6-g{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:780px;width:100%;margin:0 auto}
+.cmp6-g .cf-p{max-width:330px;padding:10px 12px;border-radius:12px;font-size:14px}
+.cmp6-g .cf-p.bad{background:var(--badbg);color:#7A2020}
+.cmp6-g .cf-p.good{background:var(--okbg);color:#0F5A45}
+.cmp6-g [data-pr]{transition:outline-color .3s,box-shadow .3s;outline:3px solid transparent;outline-offset:2px}
+.cmp6-g.on-1 [data-pr~="1"],.cmp6-g.on-2 [data-pr~="2"],.cmp6-g.on-3 [data-pr~="3"],.cmp6-g.on-4 [data-pr~="4"],.cmp6-g.on-5 [data-pr~="5"],.cmp6-g.on-6 [data-pr~="6"]{outline-color:#F6C14A;box-shadow:0 0 0 7px rgba(246,193,74,.28)}
+.cmp6-diff{padding:14px 18px;border-radius:16px;background:var(--t2b);border-left:5px solid var(--t2)}
+.cmp6-diff .kick{color:var(--t2)}
+.cmp6-diff p{margin:4px 0 0;font-weight:700;color:var(--navy)}
+@media (max-width:760px){.cmp6-g{gap:10px}.mp.big{font-size:9px}.cmp6-g .cf-p{font-size:12.5px}}
+
+/* ---------- C. Langkah penerapan: flip card ---------- */
+.steps4f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.steps4f>*{--tc:var(--t1);--tb:var(--t1b)}
+.steps4f>*:nth-child(2){--tc:var(--t2);--tb:var(--t2b)}
+.steps4f>*:nth-child(3){--tc:var(--t3);--tb:var(--t3b)}
+.steps4f>*:nth-child(4){--tc:var(--t4);--tb:var(--t4b)}
+.flip.lsf{position:relative;min-height:270px}
+.flip.lsf:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:10px;height:10px;border-top:3px solid var(--sky);border-right:3px solid var(--sky);transform:translateY(-50%) rotate(45deg)}
+.flip.lsf .flip-f{align-items:flex-start;gap:8px}
+.flip.lsf .flip-f b{font-family:var(--hf);font-size:18px;line-height:1.25;color:var(--navy)}
+.flip.lsf .flip-f p{margin:0;font-size:14.5px;color:var(--txt)}
+.flip.lsf .flip-b .kick{margin-top:4px}
+.lsf-n{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--tc)}
+@media (max-width:980px){.steps4f{grid-template-columns:1fr 1fr}.flip.lsf::after{display:none}}
+@media (max-width:560px){.steps4f{grid-template-columns:1fr}.flip.lsf{min-height:0}}
+
+/* ---------- D. Indikator progres floating ---------- */
+#fprog{position:fixed;top:92px;right:18px;z-index:45;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--sh-lg);min-width:170px}
+#fprog[hidden]{display:none}
+.fp-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--grad);color:#fff;flex:none}
+#fprog.done .fp-ico{background:var(--ok)}
+.fp-t{display:grid;gap:2px;flex:1}
+.fp-t small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fp-t b{font-family:var(--hf);font-size:14px;color:var(--navy)}
+.fp-bar{display:block;height:5px;border-radius:5px;background:var(--ice);overflow:hidden}
+.fp-bar i{display:block;height:100%;background:linear-gradient(90deg,#C4B5FD,#6D28D9);transition:width .5s var(--ease)}
+#fprog.done .fp-bar i{background:var(--ok)}
+#fprog.pulse{animation:fpPulse .5s var(--ease)}
+@keyframes fpPulse{50%{transform:scale(1.06)}}
+@media (max-width:640px){#fprog{top:76px;right:10px;min-width:0;padding:6px 10px 6px 6px}.fp-ico{width:28px;height:28px}.fp-t small{font-size:9.5px}.fp-t b{font-size:12.5px}}
+.mp.flat .mp-cta{color:#fff}
+@media (max-width:760px){.slide:not(.on){display:none}.deck-stage{min-height:0}.mp.sm{font-size:6.4px}.vs-c .cf-l{white-space:nowrap;font-size:11.5px;padding:4px 10px}.vs-c>p{font-size:12px}}
+
+/* =========================================================
+   Revisi Materi 3 · Penerapan CopDes
+   ========================================================= */
+/* alur penerapan (sama di S17–S19) */
+.m3flow{display:flex;align-items:stretch;gap:6px;padding:12px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh)}
+.m3s{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;color:var(--muted);transition:background .3s}
+.m3s>span:last-child{display:grid;gap:3px;min-width:0}
+.m3s b{font-family:var(--hf);font-size:14.5px;color:var(--navy)}
+.m3s small{font-size:12px;line-height:1.3}
+.m3s-i{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--ice);color:var(--royal)}
+.m3s.past .m3s-i{background:var(--ok);color:#fff}
+.m3s.on{background:var(--ice2);box-shadow:inset 0 0 0 2px var(--royal)}
+.m3s.on .m3s-i{background:var(--grad);color:#fff}
+.m3s-ar{display:grid;place-items:center;color:var(--sky)}
+@media (max-width:900px){.m3flow{flex-direction:column}.m3s-ar{transform:rotate(90deg);height:14px}}
+
+/* label sumber materi */
+.mtag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap;justify-self:start}
+.mtag.m1{background:#FDEDED;color:#B42318}
+.mtag.m2{background:var(--t2b);color:#1D4ED8}
+.mtag.m12{background:var(--t1b);color:var(--royal)}
+.mtags{display:flex;flex-wrap:wrap;gap:6px}
+.m3-bad,.m3-good{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:14px}
+.m3-bad{color:#9B2C2C}.m3-good{color:#0F5A45;font-weight:700}
+.m3-bad svg,.m3-good svg{flex:none;margin-top:3px}
+.apf-c small{line-height:1.35}
+
+/* sorotan bagian poster (warna sama dengan kartu) */
+.m3-two{align-items:start}
+.m3-map [data-part]{transition:outline-color .3s,box-shadow .3s;outline:3px solid transparent;outline-offset:2px;border-radius:8px}
+.m3-map.f-h [data-part=h]{outline-color:#E5484D;box-shadow:0 0 0 7px rgba(229,72,77,.18)}
+.m3-map.f-b [data-part=b]{outline-color:#D99A0B;box-shadow:0 0 0 7px rgba(217,154,11,.2)}
+.m3-map.f-c [data-part=c]{outline-color:#F97316;box-shadow:0 0 0 7px rgba(249,115,22,.2)}
+.m3-map.f-v [data-part=v]{outline-color:#0D9488;box-shadow:0 0 0 7px rgba(13,148,136,.2)}
+.m3-map.f-all .post{outline:3px solid var(--royal);outline-offset:4px}
+
+/* poster draf ↔ final sebagai flip card */
+.flip.pflip{max-width:400px;margin:0 auto;border-radius:22px}
+.flip.pflip .flip-f,.flip.pflip .flip-b{padding:12px;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-top-width:4px}
+.flip.pflip .flip-f{border-top-color:var(--bad)}.flip.pflip .flip-b{border-top-color:var(--ok);background:#fff}
+.flip.pflip .post,.flip.pflip .poster-wrap{width:100%}
+.pf-l{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;font-weight:800;font-size:13px}
+.pf-l.bad{background:var(--badbg);color:var(--bad)}.pf-l.good{background:var(--okbg);color:var(--ok)}
+.flip.pflip .flip-hint{margin:0}
+
+/* kandidat gambar */
+.flip.vcf .flip-f{gap:8px}
+.flip.vcf .flip-f{--tc:var(--royal);--tb:var(--ice);border-top-color:var(--royal);background:linear-gradient(180deg,var(--ice),#fff 80%);border-color:var(--line)}
+.flip.vcf .flip-f .flip-hint{color:var(--royal)}
+.flip.vcf .vc-img{display:block;width:100%;aspect-ratio:200/130;border-radius:14px;overflow:hidden}
+.flip.vcf .vc-img svg{width:100%;height:100%;display:block}
+.flip.vcf .flip-f b{font-family:var(--hf);font-size:16px;color:var(--navy)}
+.flip.vcf .cf-l{justify-self:start;align-self:flex-start}
+
+/* peta keselarasan */
+.map3{display:grid;padding:8px}
+.mp3-row{display:grid;grid-template-columns:1.1fr 1.4fr 1fr 1.1fr;gap:14px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--txt);align-items:center}
+.mp3-row:last-child{border-bottom:0}
+.mp3-row:nth-child(even):not(.mp3-h){background:var(--ice2);border-radius:12px}
+.mp3-h{font-weight:800;color:var(--muted);font-size:12.5px}
+.mp3-row b{color:var(--navy)}
+.mp3-p{font-weight:800;color:#1D4ED8}
+@media (max-width:760px){.mp3-row{grid-template-columns:1fr;gap:4px}.mp3-h{display:none}}
+
+/* tips integrasi */
+.tips3{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tips3>*{--tc:var(--t1);--tb:var(--t1b)}
+.tips3>*:nth-child(2){--tc:var(--t2);--tb:var(--t2b)}.tips3>*:nth-child(3){--tc:var(--t3);--tb:var(--t3b)}.tips3>*:nth-child(4){--tc:var(--t4);--tb:var(--t4b)}.tips3>*:nth-child(5){--tc:var(--t5);--tb:var(--t5b)}
+.flip.t3f{min-height:190px}
+.flip.t3f .flip-f b{font-family:var(--hf);font-size:15.5px;line-height:1.3;color:var(--navy)}
+.flip.t3f .flip-b p{font-size:13.5px}
+@media (max-width:1000px){.tips3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.tips3{grid-template-columns:1fr}.flip.t3f{min-height:0}}
+.flip .mtag{white-space:normal;max-width:100%}
+.flip-f,.flip-b{min-width:0}
+.m3-bad b,.m3-good b{font-family:inherit;font-size:inherit;color:inherit}
+
+/* =========================================================
+   Revisi Latihan & Evaluasi
+   ========================================================= */
+/* analisis body copy */
+.ana{display:grid;gap:10px;margin-bottom:6px}
+.ana-empty{display:flex;align-items:center;gap:6px;margin:0;font-size:13.5px}
+.ana-sum{display:flex;flex-wrap:wrap;gap:8px}
+.ana-sum span{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:var(--badbg);color:var(--bad);font-weight:800;font-size:12.5px}
+.ana-sum span.ok{background:var(--okbg);color:var(--ok)}
+.ana-sum span.warn{background:var(--warnbg);color:var(--warn)}
+.ana-g{padding:10px 12px;border-radius:14px;background:var(--ice2);border:1px solid var(--line)}
+.ana-g>b{display:block;font-family:var(--hf);font-size:13.5px;color:var(--navy);margin-bottom:6px}
+.ana-g ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ana-g li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--txt)}
+.ana-g li>svg{flex:none;margin-top:2px;padding:2px;width:18px;height:18px;border-radius:50%;background:var(--badbg);color:var(--bad)}
+.ana-g li.ok>svg{background:var(--okbg);color:var(--ok)}
+.ana-g li.warn>svg{background:var(--warnbg);color:var(--warn)}
+.ana-g li>span{display:grid;gap:1px}
+.ana-g li>span>b{font-size:13px;color:var(--navy)}
+.ana-g li>span>b em{font-style:normal;font-weight:700;color:var(--muted)}
+.ana-g li.bad>span>b{color:var(--bad)}
+/* umpan balik AI (opsional) */
+.ai-box{display:grid;gap:6px;justify-items:start;padding:10px 12px;border-radius:14px;border:1px dashed var(--sky);background:#fff;margin-bottom:6px}
+.ai-fb{padding:10px 12px;border-radius:12px;background:var(--t1b);font-size:13.5px;color:var(--txt)}
+.ai-fb p{margin:4px 0 0}
+/* cek mandiri terkunci sampai indikator wajib terpenuhi */
+.chk-l:has(input:disabled){opacity:.5;cursor:not-allowed}
+#pr-mh{display:flex;align-items:center;gap:5px}
+
+/* flashcard: tombol Sebelumnya nonaktif di kartu pertama */
+.fc-ctrl .btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* tombol Menu di halaman latihan akhir (editor) sama posisi & tampilannya dengan halaman lain */
+body[data-scene=S27] #fab{left:auto;right:18px;bottom:20px}
+body[data-scene=S27] .fig-right{padding-bottom:96px}
+body[data-scene=S27] .fig-left{padding-bottom:16px}
+@media (max-width:640px){body[data-scene=S27] #fab{right:14px;bottom:16px}body[data-scene=S27] .fig-wrap{padding-bottom:88px}}
+/* identitas: logo institusi di chip sampul */
+.in-logos .in-unj img{width:20px;height:20px;object-fit:contain}
+@media (max-width:640px){.fit .in-logo{display:flex;align-items:center;gap:10px}.fit .in-logo img{width:44px;height:44px;border-radius:13px;margin-bottom:10px}}
+/* panel menu di editor membuka ke kiri dari tombol (sama dengan halaman lain) */
+body[data-scene=S27] .fab-panel{left:auto;right:0;transform-origin:100% 100%}
+
+/* =========================================================
+   Tombol Menu di kiri atas pada semua halaman · panel membuka ke bawah
+   (posisi left/top diatur placeFab() di app.js)
+   ========================================================= */
+#fab,body.has-bot #fab,body[data-scene=S27] #fab{position:fixed;right:auto;bottom:auto;left:14px;top:14px;z-index:60}
+#fab .fab-btn{height:46px;padding:0 16px 0 13px;border-width:2px;font-size:14px;box-shadow:0 10px 22px -12px rgba(46,16,101,.7)}
+#fab .fab-btn:hover{transform:translateY(-1px)}
+#fab .fab-panel,body[data-scene=S27] #fab .fab-panel{left:0;right:auto;bottom:auto;top:calc(100% + 10px);max-height:calc(100vh - 110px);transform-origin:0 0;animation-name:menuDown}
+@keyframes menuDown{from{opacity:0;transform:translateY(-12px) scale(.96)}to{opacity:1;transform:none}}
+body[data-scene=S27] .fig-right{padding-bottom:0}
+@media (max-width:640px){
+  #fab .fab-btn{width:42px;height:42px;padding:0;justify-content:center}
+  #fab .fab-btn span{display:none}
+  #fab .fab-panel{width:calc(100vw - 24px);max-height:calc(100vh - 90px)}
+  body[data-scene=S27] .fig-wrap{padding-bottom:0}
+}
+@media (max-width:640px){#fab .fab-panel,body[data-scene=S27] #fab .fab-panel{position:fixed;left:12px;right:12px;top:78px;width:auto}}
+#fab{z-index:200}

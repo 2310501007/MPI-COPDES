@@ -27,7 +27,13 @@ handle:'rumahsakitkita',
 driveFolder:'https://drive.google.com/drive/folders/1t0PSSPDKxn5Xc1PBvEZKglXchyoOYNTL?usp=drive_link',
 submitUrl:'https://script.google.com/macros/s/AKfycbzClBswSv61pKCA3lVmMQ8YlS3NtIQsT3m1fomj1-MmtdMaomsXYw5RMnz7LOrC6g2sRg/exec',
 submitEmail:'',
-waUrl:'',          /* Tautan WhatsApp Group (halaman Congratulations), opsional */
+waUrl:'',
+
+/* Umpan balik AI untuk body copy (Praktik Copywriting, S12) — OPSIONAL, nonaktif bawaan.
+   Ubah ke true SETELAH apps-script/Code.gs versi terbaru dideploy dan Script Property
+   ANTHROPIC_API_KEY diisi (lihat petunjuk di Code.gs). Body copy peserta akan dikirim ke
+   Claude API (Anthropic). Analisis otomatis di browser tetap berjalan tanpa fitur ini. */
+aiFeedback:false,          /* Tautan WhatsApp Group (halaman Congratulations), opsional */
 
 /* Logo kampus/prodi di sampul (S01). Isi path gambar, mis. 'assets/img/logo-unj.png'. */
 logos:[],
