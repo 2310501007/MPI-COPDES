@@ -25,7 +25,7 @@ const matDone=k=>k==='m1'?!!(st.act.m1q&&st.act.m1p):k==='m2'?!!st.act.m2q:!!st.
 const nMat=()=>['m1','m2','m3'].filter(matDone).length;
 function updProg(){const p=pct();$$('.prog i').forEach(i=>i.style.width=p+'%');$$('.prog-pill b').forEach(b=>b.textContent=p+'%')}
 function complete(k){if(st.act[k])return;st.act[k]=new Date().toISOString();save();updProg();A.sfx('stamp');const a=ACTS.find(x=>x.k===k);
- if(allDone())toast(`${ic('trophy',18)} <b>Progres 100%!</b> Semua aktivitas wajib selesai.`,['Lihat Congratulations','S24']);
+ if(allDone())toast(`${ic('trophy',18)} <b>Progres 100%!</b> Semua aktivitas wajib selesai.`,['Lihat Hasil Belajar','S30']);
  else toast(`${ic('check',18)} <span><b>Aktivitas selesai:</b> ${a?a.t:k}. Progres Anda ${pct()}%.</span>`)}
 function toast(html,btn){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}
  t.innerHTML=`<div class="tx-m">${html}</div>${btn?`<button class="btn" data-go="${btn[1]}">${btn[0]}</button>`:''}<button class="tx" aria-label="Tutup notifikasi">${ic('close',16)}</button>`;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
@@ -54,22 +54,24 @@ function char(pose='stand'){return `<img class="char" src="assets/img/agent/${PO
 
 /* ---- Comic Dialogue Learning Agent: karakter di kiri, speech bubble di kanan ---- */
 const FN={pemantik:['Pemantik','bulb'],penjelasan:['Penjelasan','info'],penguatan:['Penguatan','check'],transisi:['Transisi','right'],arahan:['Arahan Praktik','edit']};
-function comic(fn,lines,pose='point'){const [lab,icn]=FN[fn];return `<div class="comic rv c-${fn}"><div class="cm-char">${char(pose)}<span class="cm-name">Agen COPDES</span></div><div class="cm-talk"><span class="cm-fn">${ic(icn,13)} ${lab}</span>${lines.map((l,i)=>`<div class="cm-bubble" style="--i:${i}"><p>${l}</p></div>`).join('')}</div></div>`}
+function comic(fn,lines,pose='point'){const [lab,icn]=FN[fn];return `<div class="comic rv c-${fn}"><div class="cm-char">${char(pose)}<span class="cm-name">Agen COPDES</span></div><div class="cm-talk">${fn==='pemantik'?`<span class="cm-fn">${ic(icn,13)} ${lab}</span>`:''}${lines.map((l,i)=>`<div class="cm-bubble" style="--i:${i}"><p>${l}</p></div>`).join('')}</div></div>`}
 
 /* ================= poster / feed Instagram ================= */
 const media=(src,fallback)=>src?`<img src="${src}" alt="">`:fallback;
-function post(o){return `<div class="post ${o.cls||''}"><div class="p-top"><span class="p-logo">${ic('plus',11)}</span><span>${o.brand||D.brand}</span>${o.tag?`<em>${o.tag}</em>`:''}</div>${o.head?`<b class="p-head" data-part="h">${o.head}</b>`:''}<div class="p-ill" data-part="v">${media(o.src,ILL[o.ill||'bp'])}</div>${o.body?`<p class="p-body" data-part="b">${o.body}</p>`:''}${o.cta?`<span class="p-cta" data-part="c">${o.cta}</span>`:''}</div>`}
-function feed(p,cap=''){return `<div class="ig"><div class="ig-top"><img src="assets/img/logo-unj.png" alt=""><b>${D.handle}</b><span>•••</span></div>${p}${cap?`<p class="ig-cap"><b>${D.handle}</b> ${cap}</p>`:''}</div>`}
+function post(o){return `<div class="post ${o.cls||''}"><div class="p-top"><img class="p-logo rs-logo" src="assets/img/logo-rs.png" alt=""><span>${o.brand||D.brand}</span>${o.tag?`<em>${o.tag}</em>`:''}</div>${o.head?`<b class="p-head" data-part="h">${o.head}</b>`:''}<div class="p-ill" data-part="v">${media(o.src,ILL[o.ill||'bp'])}</div>${o.body?`<p class="p-body" data-part="b">${o.body}</p>`:''}${o.cta?`<span class="p-cta" data-part="c">${o.cta}</span>`:''}</div>`}
+function feed(p,cap=''){return `<div class="ig"><div class="ig-top"><img src="assets/img/logo-rs.png" alt=""><b>${D.handle}</b><span>•••</span></div>${p}${cap?`<p class="ig-cap"><b>${D.handle}</b> ${cap}</p>`:''}</div>`}
 const upHead=()=>`<div data-part="h" class="pu-head"><b>GRATIS</b><span>UPGRADE 1 KELAS RAWAT INAP</span></div>`;
 const upBody=()=>`<div data-part="b" class="pu-body"><em>Naik 1 tingkat kelas kamar rawat inap, tanpa biaya tambahan</em><i>Lebih Luas dan Nyaman Untuk Masa Pemulihan Anda</i></div>`;
 const UP_SNK=['Pasien Umum, BPJS Dan Asuransi','Memiliki Kartu Identitas atau kartu BPJS','Hanya untuk Kelas 1 dan Kelas 2','Memiliki Surat Pernyataan Persetujuan','Maksimal naik 1 tingkat kelas sesuai ketersediaan kamar'];
 const upSnk=()=>`<div data-part="b" class="pu-snk"><b>Syarat dan Ketentuan :</b><div class="pu-snk-l">${UP_SNK.map(t=>`<span>${ic('check',9)} ${t}</span>`).join('')}</div></div>`;
 const upCta=()=>`<div data-part="c" class="p-cta wa">${ic('user',13)} Informasi lebih lanjut, Hubungi Radjak Hospital terdekat.</div>`;
-const posterUpgrade=()=>D.img.upgrade?`<div class="post poster-real"><img src="${D.img.upgrade}" alt="Poster Radjak Hospital: Gratis Upgrade 1 Kelas Rawat Inap"></div>`:`<div class="post poster up"><div class="p-top"><span class="pu-badge">${ic('plus',10)} Radjak Hospital</span></div>${upHead()}${upBody()}<div class="p-ill">${ILL.ward}</div>${upSnk()}${upCta()}</div>`;
+const posterUpgrade=()=>D.img.upgrade?`<div class="post poster-real"><img src="${D.img.upgrade}" alt="Poster RS Kita: Gratis Upgrade 1 Kelas Rawat Inap"></div>`:`<div class="post poster up"><div class="p-top"><span class="pu-badge"><img class="rs-logo" src="assets/img/logo-rs.png" alt=""> RS Kita</span></div>${upHead()}${upBody()}<div class="p-ill">${ILL.ward}</div>${upSnk()}${upCta()}</div>`;
 const posterAbu=()=>D.img.abu?`<div class="post poster-real"><img src="${D.img.abu}" alt="Poster Radjak Hospital: Waspada Abu Vulkanik"></div>`:`<div class="post poster abu"><div class="p-top"><span class="p-logo">R</span><span>RADJAK HOSPITAL</span></div><div data-part="a1" data-tag="A" class="pa-head"><em>STAY SAFE !</em><b>WASPADA ABU VULKANIK</b></div><div data-part="d" data-tag="D" class="pa-sub">Lindungi Pernapasan, Mata, dan Lingkungan Anda</div><div class="p-ill">${ILL.volcano}</div><div data-part="i" data-tag="I" class="pa-tips"><b>TIPS UNTUK MENJAGA DIRI</b><span>Batasi aktivitas di luar rumah</span><span>Gunakan masker N95/KN95</span><span>Gunakan kacamata pelindung</span><span>Tutup pintu, jendela, dan celah</span></div><div data-part="a2" data-tag="A" class="p-cta wa">${ic('comment',13)} Informasi dan layanan kesehatan, hubungi Radjak Hospital terdekat.</div></div>`;
 
 /* ================= komponen umum ================= */
-function hero(o){const head=o.tile?`<div class="hero-head"><span class="hero-tile">${ic(o.icon||'sparkle',34)}</span><div>${o.kicker?`<span class="kicker">${o.kicker}</span>`:''}<h1 class="ht">${o.title}</h1></div></div>`:`${o.kicker?`<span class="kicker">${o.kicker}</span>`:''}<h1 class="ht">${o.title}</h1>`;
+/* Hero ringkas: tanpa kicker & ikon tile (agar tidak mengulang judul di bilah atas).
+   Halaman materi (tile) juga tanpa deskripsi. */
+function hero(o){const head=`<h1 class="ht">${o.title}</h1>`;if(o.tile)o={...o,desc:''};
 return `<header class="hero ${o.cls||''} ${o.tile?'mat-hero':''}">
 <div class="hero-layers" aria-hidden="true">
  <span class="hl hl-blob" data-speed=".42" data-depth="24"></span>
@@ -82,7 +84,9 @@ return `<header class="hero ${o.cls||''} ${o.tile?'mat-hero':''}">
 ${o.aside?`<div class="hero-aside" data-speed=".1" data-depth="-8">${o.aside}</div>`:''}
 <svg class="hero-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C240 95 480 5 720 40 S1200 90 1440 30 V90 H0Z"/></svg></header>`}
 /* Flip card: depan = inti, belakang = penjelasan tambahan. Klik / Enter / Spasi untuk membalik. */
-const flip=(front,back,cls='')=>`<button type="button" class="flip ${cls}" aria-pressed="false"><span class="flip-in"><span class="flip-f">${front}<span class="flip-hint">${ic('refresh',13)} Balik kartu</span></span><span class="flip-b">${back}<span class="flip-hint">${ic('refresh',13)} Kembali</span></span></span></button>`;
+/* Penanda bisa dibalik: lencana putar di pojok, lipatan sudut, intip-miring saat hover,
+   goyang sekali saat muncul, dan tanda ✓ setelah kartu pernah dibalik. */
+const flip=(front,back,cls='')=>`<button type="button" class="flip ${cls}" aria-pressed="false" aria-label="Kartu dapat dibalik"><span class="flip-in"><span class="flip-f"><span class="flip-badge" aria-hidden="true">${ic('refresh',15)}</span>${front}<span class="flip-hint">${ic('tap',13)} Ketuk untuk membalik</span></span><span class="flip-b">${back}<span class="flip-hint">${ic('refresh',13)} Ketuk untuk kembali</span></span></span></button>`;
 const wrap=h=>`<div class="wrap">${h}</div>`;
 const note=(h,c='')=>`<div class="note rv ${c}">${h}</div>`;
 const secH=(n,t,d='')=>`<div class="sec rv"><span class="sec-n">${n}</span><div><h2>${t}</h2>${d?`<p class="muted">${d}</p>`:''}</div></div>`;
@@ -90,10 +94,10 @@ const onLeave=fn=>{const v=$('#view');(v._cl=v._cl||[]).push(fn)};
 
 /* ---- Presentasi slide / PPT interaktif ---- */
 const sl=(label,html,theme='')=>({label,html,theme});
-function deck(id,title,slides,badge='Slide'){return `<div class="deck rv" id="${id}" tabindex="0" aria-label="Presentasi ${title}"><div class="deck-top"><span class="fmt-badge">${ic('present',15)} ${badge}</span><b class="deck-title">${title}</b><span class="sp"></span><span class="deck-count"><b>1</b> / ${slides.length}</span><button class="deck-ib" data-fs aria-label="Layar penuh">${ic('expand',18)}</button></div><div class="deck-stage">${slides.map((s,i)=>`<section class="slide ${s.theme}${i?'':' on'}" data-i="${i}"><span class="sl-deco a" aria-hidden="true"></span><span class="sl-deco b" aria-hidden="true"></span><div class="sl-in">${s.html}</div></section>`).join('')}</div><div class="deck-bar"><i></i></div><div class="deck-ctrl"><button class="dc-b prev" aria-label="Slide sebelumnya">${ic('left',18)}<span>Slide</span></button><div class="deck-dots" role="tablist" aria-label="Daftar slide">${slides.map((s,i)=>`<button data-s="${i}" class="${i?'':'on seen'}" role="tab" title="${i+1}. ${s.label}" aria-label="Slide ${i+1}: ${s.label}"><span>${i+1}</span></button>`).join('')}</div><b class="deck-lbl">${slides[0].label}</b><button class="dc-b next" aria-label="Slide berikutnya"><span>Slide</span>${ic('right',18)}</button></div><small class="deck-tip">${ic('tap',14)} Pindah slide lewat tombol “Slide”, nomor slide, geser layar, atau tombol ← → keyboard. Bilah bawah khusus untuk pindah halaman. <b class="deck-ok">${ic('check',14)} Semua slide sudah dibaca</b></small></div>`}
-function initDeck(el,id,onSeen,onGo){const d=$('#'+id,el),sls=$$('.slide',d),th=$$('[data-s]',d),cnt=$('.deck-count b',d),lbl=$('.deck-lbl',d),labs=th.map(t=>t.title.replace(/^\d+\. /,'')),bar=$('.deck-bar i',d),stage=$('.deck-stage',d),n=sls.length,seen=new Set([0]);let i=0,fired=false;
+function deck(id,title,slides,badge='Slide'){return `<div class="deck rv" id="${id}" tabindex="0" aria-label="Presentasi ${title}"><div class="deck-top"><span class="fmt-badge">${ic('present',15)} ${badge}</span><b class="deck-title">${title}</b><span class="sp"></span><span class="deck-count"><b>1</b> / ${slides.length}</span><button class="deck-ib" data-fs aria-label="Layar penuh">${ic('expand',18)}</button></div><div class="deck-stage">${slides.map((s,i)=>`<section class="slide ${s.theme}${i?'':' on'}" data-i="${i}" data-l="${s.label}"><span class="sl-deco a" aria-hidden="true"></span><span class="sl-deco b" aria-hidden="true"></span><div class="sl-in">${s.html}</div></section>`).join('')}</div><div class="deck-bar"><i></i>${slides.map((s,k)=>{const end=k===slides.length-1;return `<span class="cp${end?' cp-end':''}${k?'':' on cur'}" style="left:${(k+1)/slides.length*100}%" title="${k+1}. ${s.label}" aria-hidden="true">${end?ic('trophy',14):''}</span>`}).join('')}</div><div class="deck-ctrl"><button class="dc-b prev" aria-label="Slide sebelumnya">${ic('left',18)}<span>Slide</span></button><b class="deck-lbl">${slides[0].label}</b><button class="dc-b next" aria-label="Slide berikutnya"><span>Slide</span>${ic('right',18)}</button></div><small class="deck-tip"><b class="deck-ok">${ic('check',14)} Semua slide sudah dibaca</b></small></div>`}
+function initDeck(el,id,onSeen,onGo){const d=$('#'+id,el),sls=$$('.slide',d),th=$$('[data-s]',d),cnt=$('.deck-count b',d),lbl=$('.deck-lbl',d),labs=sls.map(s=>s.dataset.l),bar=$('.deck-bar i',d),cps=$$('.deck-bar .cp',d),stage=$('.deck-stage',d),n=sls.length,seen=new Set([0]);let i=0,fired=false;
  const nav=()=>{$('.dc-b.prev',d).disabled=i===0;$('.dc-b.next',d).disabled=i===n-1;sls.forEach((x,j)=>x.setAttribute('aria-hidden',j!==i))};
- const go=k=>{if(k<0||k>=n||k===i)return;stage.dataset.dir=k>i?'r':'l';sls[i].classList.remove('on');i=k;sls[i].classList.add('on');seen.add(i);th.forEach((t,j)=>{t.classList.toggle('on',j===i);t.classList.toggle('seen',seen.has(j))});cnt.textContent=i+1;lbl.textContent=labs[i];bar.style.width=((i+1)/n*100)+'%';nav();A.sfx('flip');onGo&&onGo(i);if(seen.size===n&&!fired){fired=true;d.classList.add('done');onSeen&&onSeen()}};
+ const go=k=>{if(k<0||k>=n||k===i)return;stage.dataset.dir=k>i?'r':'l';sls[i].classList.remove('on');i=k;sls[i].classList.add('on');seen.add(i);th.forEach((t,j)=>{t.classList.toggle('on',j===i);t.classList.toggle('seen',seen.has(j))});cnt.textContent=i+1;lbl.textContent=labs[i];bar.style.width=((i+1)/n*100)+'%';cps.forEach((c,j)=>{c.classList.toggle('on',j<=i);c.classList.toggle('cur',j===i)});nav();A.sfx('flip');onGo&&onGo(i);if(seen.size===n&&!fired){fired=true;d.classList.add('done');onSeen&&onSeen()}};
  bar.style.width=(100/n)+'%';nav();
  $('.dc-b.prev',d).onclick=()=>go(i-1);$('.dc-b.next',d).onclick=()=>go(i+1);th.forEach(t=>t.onclick=()=>go(+t.dataset.s));
  d.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
@@ -149,15 +153,15 @@ function initQuiz(el,id,QS,key,next){const box=$('#'+id,el),N=QS.length,ans=Arra
  intro()}
 
 /* ---------- bilah atas, bawah & Floating Menu ---------- */
-function topbar(d){const p=pct();return `<header class="top"><span class="brandmark"><img src="assets/img/logo-unj.png" alt=""><span>${D.short}</span></span><div class="ttl"><span>${d.title||''}</span>${d.badge?`<em class="badge">${d.badge}</em>`:''}</div><span class="sp"></span><span class="prog-pill" title="Progres aktivitas wajib">${ic('trophy',15)}<b>${p}%</b></span><button class="ib" data-act="sound" aria-label="Suara aktif atau senyap">${spk()}</button></header><div class="prog" aria-hidden="true"><i style="width:${p}%"></i></div>`}
+function topbar(d){const p=pct();return `<header class="top"><span class="brandmark"><img src="assets/img/logo-mpi.png" alt="Logo MPI COPDES"><span>${D.short}</span></span><span class="sp"></span><span class="prog-pill" title="Progres aktivitas wajib">${ic('trophy',15)}<b>${p}%</b></span><button class="ib" data-act="sound" aria-label="Suara aktif atau senyap">${spk()}</button></header><div class="prog" aria-hidden="true"><i style="width:${p}%"></i></div>`}
 
 const NAV=[
- ['Utama',[['S02','Dashboard','grid'],['S03','Petunjuk Navigasi','info'],['S05','Tujuan Pembelajaran','target'],['S06','Pemantik','comment'],['S04','Daftar Materi','layers']]],
+ ['Utama',[['S02','Dashboard','grid'],['S03','Panduan','info'],['S05','Tujuan Pembelajaran','target'],['S06','Pemantik','comment'],['S04','Daftar Materi','layers']]],
  ['Materi 1 · Copywriting',[['S07','Pengertian & Tujuan','text'],['S08','Komponen Copywriting','list'],['S09','Formula Copywriting','layers'],['S10','Penerapan AIDA','chart'],['S11','Latihan: 10 Soal','quiz','m1q'],['S12','Latihan: Praktik Copywriting','edit','m1p']]],
  ['Materi 2 · Desain Visual',[['S13','Elemen Dasar Visual','palette'],['S14','Prinsip Desain','eye'],['S15','Langkah Penerapan','edit'],['S16','Latihan: 10 Soal','quiz','m2q']]],
  ['Materi 3 · Penerapan COPDES',[['S17','Langkah 1 · Menulis Copy','layout'],['S18','Langkah 2 · Memilih Visual','photo'],['S19','Langkah 3 · Integrasi','sparkle'],['S22','Rangkuman Materi 1–3','list']]],
  ['Sesi Praktik · Evaluasi Akhir',[['S23','Petunjuk & Brief','doc'],['S27','Editor Desain','shapes'],['S28','Hasil & Pengumpulan','send','final']]],
- ['Penutup',[['S24','Congratulations','trophy'],['S29','Sertifikat','award'],['S30','Hasil Belajar','chart'],['S25','Rujukan','book'],['S26','Pengembang','users']]]];
+ ['Penutup',[['S30','Hasil Belajar','chart'],['S25','Rujukan','book'],['S26','Pengembang','users']]]];
 /* Satu alur linear untuk SELURUH halaman. Tombol Sebelumnya/Selanjutnya di bilah bawah
    selalu dihitung dari FLOW, sehingga tidak ada lagi tombol lanjut khusus per halaman. */
 const FLOW=NAV.flatMap(([,items])=>items.map(x=>x[0]));
@@ -181,7 +185,7 @@ const fabBtn=$('.fab-btn',fab),fabPanel=$('.fab-panel',fab),fabScrim=$('.fab-scr
 function menuHTML(){const u=st.user||{},p=pct();
  return `<div class="fm-head"><span class="fm-av">${esc(initials(u.name))}</span><div class="fm-id"><b>${esc(u.name||'')}</b><small>${esc(u.email||'')}</small></div><button class="fm-close" aria-label="Tutup menu">${ic('close',20)}</button></div>
  <div class="fm-prog"><div><span>Progres aktivitas wajib</span><b>${p}%</b></div><div class="qbar"><i style="width:${p}%"></i></div><small>${nDone()} dari ${ACTS.length} aktivitas wajib selesai</small></div>
- <div class="fm-body">${NAV.map(([h,items])=>`<div class="fm-sec"><span class="fm-h">${h}</span>${items.map(([id,t,i,k])=>{const cur=st.cur===id,dn=k&&st.act[k],lock=id==='S29'&&!allDone();return `<button class="fm-item ${cur?'cur':''} ${dn?'done':''}" data-go="${id}" ${cur?'aria-current="page"':''}><span class="fm-i">${ic(i,17)}</span><span class="fm-t">${t}</span>${dn?`<span class="fm-s ok">${ic('check',14)}</span>`:lock?`<span class="fm-s">${ic('lock',14)}</span>`:''}</button>`}).join('')}</div>`).join('')}</div>
+ <div class="fm-body">${NAV.map(([h,items])=>`<div class="fm-sec"><span class="fm-h">${h}</span>${items.map(([id,t,i,k])=>{const cur=st.cur===id,dn=k&&st.act[k],lock=false;return `<button class="fm-item ${cur?'cur':''} ${dn?'done':''}" data-go="${id}" ${cur?'aria-current="page"':''}><span class="fm-i">${ic(i,17)}</span><span class="fm-t">${t}</span>${dn?`<span class="fm-s ok">${ic('check',14)}</span>`:lock?`<span class="fm-s">${ic('lock',14)}</span>`:''}</button>`}).join('')}</div>`).join('')}</div>
  <div class="fm-foot"><button class="fm-out" data-act="logout">${ic('user',15)} Ganti peserta</button><small>Progres tersimpan otomatis.</small></div>`}
 /* Tombol Menu di kiri atas: disejajarkan di dalam top bar (atau pojok kiri atas bila tanpa top bar) */
 function placeFab(){const t=$('#top .top'),b=$('.fab-btn',fab);document.body.classList.toggle('fab-in-top',!!t);
@@ -217,7 +221,7 @@ S.S01=()=>{const u=st.user;return{top:false,body:`<section class="in-hero fit">
 <div class="in-tools"><div class="in-logos">${D.logos.length?D.logos.map(l=>`<img src="${l}" alt="Logo">`).join(''):`<span class="in-unj"><img src="assets/img/logo-unj.png" alt="Logo Universitas Negeri Jakarta"> Universitas Negeri Jakarta</span><span>S1 Teknologi Pendidikan</span>`}</div><button class="ib" id="inS" aria-label="Suara aktif, tekan untuk senyap" aria-pressed="false">${spk()}</button></div>
 <div class="in-wrap">
  <div class="in-txt">
-  <div class="in-logo"><img src="assets/img/logo-unj.png" alt="Logo MPI COPDES"></div>
+  <div class="in-logo"><img src="assets/img/logo-mpi.png" alt="Logo MPI COPDES"></div>
   <span class="kicker dark">${D.short} · Multimedia Pembelajaran Interaktif</span>
   <h1>${D.title}</h1>
   <p class="in-sub">${ic('users',18)} ${D.sasaran}</p>
@@ -247,31 +251,38 @@ init(el){const f=$('#idf',el),n=$('#f-nama',el),m=$('#f-email',el);
 /* ================= S02 · Dashboard ================= */
 S.S02=()=>{const u=st.user||{name:'',email:''},p=pct(),fin=!!st.act.final;
 const side=(cls,go,icn,t,d,done,i)=>`<button class="hc ${cls} rv tilt" data-go="${go}" data-hover style="--i:${i}" aria-label="${t}: ${d}${done?' (selesai)':''}"><span class="m-shine" aria-hidden="true"></span>${done?`<span class="chk" aria-hidden="true">${ic('check',16)}</span>`:''}<span class="hc-ico">${ic(icn,26)}</span><b>${t}</b><small>${d}</small></button>`;
-return{title:'Dashboard',body:hero({kicker:D.short,title:'Dashboard',desc:'Pilih kartu untuk melanjutkan belajar. Progres dihitung dari aktivitas wajib yang sudah Anda selesaikan.',icon:'grid',cls:'tall',
+return{title:'Dashboard',bot:false,body:hero({kicker:D.short,title:'Dashboard',desc:'Pilih kartu untuk melanjutkan belajar. Progres dihitung dari aktivitas wajib yang sudah Anda selesaikan.',icon:'grid',cls:'tall',
  aside:`<div class="hello"><div class="hello-top"><span class="hl-av">${esc(initials(u.name))}</span><div><small>Selamat belajar,</small><b>${esc(u.name)}</b><span>${esc(u.email)}</span></div></div><div class="hello-prog"><span class="hello-ring">${ring(p,100,84,8)}<b>${p}%</b></span><p><b>${nDone()} dari ${ACTS.length}</b> aktivitas wajib selesai</p></div><div class="aside-links"><button class="glass-btn" data-go="S25">${ic('book',16)} Rujukan</button><button class="glass-btn" data-go="S26">${ic('users',16)} Pengembang</button></div></div>`})
 +wrap(`<div class="hub3">
- ${side('hc-a','S03','info','Petunjuk Navigasi','Cara Memakai Media &amp; Floating Menu',0,0)}
+ ${side('hc-a','S03','info','Panduan','Navigasi · Penggunaan Website · Fitur',0,0)}
  <button class="hc hc-mat rv tilt" data-go="S04" data-hover style="--i:1" aria-label="Materi: mulai belajar, ${nMat()} dari 3 materi selesai"><span class="m-shine" aria-hidden="true"></span><span class="hc-ring">${ring(nMat(),3,96,9)}<b>${nMat()}/3</b></span><b class="hc-big">Materi</b><small>Copywriting · Desain Visual · Penerapan COPDES</small><span class="hc-start">${nMat()?'LANJUT':'START'}</span></button>
  ${side('hc-c','S30','chart','Hasil Belajar',`Progres ${p}% · Nilai Latihan · Sertifikat`,allDone(),2)}
  ${side('hc-b','S05','target','Tujuan Pembelajaran','Kompetensi Yang Akan Dicapai',0,3)}
  ${side('hc-d','S23','shapes','Sesi Praktik','Evaluasi Akhir · Desain Instagram Feed',fin,4)}
-</div>`
-+note(`${ic('menu',18)}<span>Gunakan <b>Floating Menu</b> di pojok kanan bawah untuk berpindah halaman kapan saja tanpa kehilangan progres.</span>`,'center'))}};
+</div>`)}};
 
-/* ================= S03 · Petunjuk Navigasi ================= */
+/* ================= S03 · Panduan (Navigasi · Penggunaan Website · Fitur) ================= */
 const kFab=`<span class="kbd fabk">${ic('menu',13)} Menu</span>`,kL=`<span class="kbd">${ic('left',14)}</span>`,kR=`<span class="kbd nx">${ic('right',14)}</span>`;
-S.S03=()=>({title:'Petunjuk Navigasi',body:hero({kicker:'PETUNJUK NAVIGASI',title:'Petunjuk Navigasi',desc:'Baca petunjuk berikut sebelum memulai pembelajaran mandiri.',icon:'info'})+wrap(`<div class="guide">${[
- ['menu',`Klik tombol ${kFab} (Floating Menu) di pojok kanan bawah untuk membuka panel navigasi. Anda dapat langsung berpindah ke halaman mana pun tanpa kembali ke Dashboard, dan progres tidak akan direset.`],
- ['grid','Dashboard menampilkan nama Anda, progres aktivitas wajib, dan pintasan ke setiap bagian.'],
- ['right',`<b>Pindah halaman</b> hanya lewat bilah bawah: ${kL} <b>Sebelumnya</b> dan ${kR} <b>Selanjutnya</b>. Nama halaman tujuan selalu tertulis di tombol, dan titik di tengah menunjukkan posisi Anda pada bagian tersebut.`],
- ['present','<b>Pindah slide</b> di dalam PPT memakai tombol <b>Slide</b> dan nomor slide di bawah layar presentasi. Tombol ini tidak mengubah halaman.'],
- ['refresh','<b>Flip card</b> bertanda “Balik kartu” dapat diklik untuk menampilkan penjelasan tambahan atau contoh.'],
- ['comment','Agen COPDES menemani Anda melalui dialog komik: memantik, menjelaskan, menguatkan, menjadi transisi, dan mengarahkan praktik.'],
- ['cards','Materi disajikan beragam: slide presentasi, video YouTube, flip card interaktif, dan contoh penerapan langsung.'],
- ['check','Aktivitas wajib: Latihan Materi 1 (10 soal dan praktik copywriting), Latihan Materi 2 (10 soal), serta Praktik Besar pada Evaluasi Akhir. Latihan soal tuntas jika skor ≥ 70.'],
- ['award','Progres dihitung dari aktivitas wajib yang selesai, bukan dari halaman yang dibuka. Sertifikat terbuka setelah progres mencapai 100%.'],
- ['phone','Progres tersimpan otomatis di browser perangkat ini. Gunakan browser dan perangkat yang sama untuk melanjutkan belajar.']
-].map((g,i)=>`<div class="g-item rv" style="--i:${i}"><span class="g-ico">${ic(g[0],22)}</span><p>${g[1]}</p></div>`).join('')}</div>`),
+const PANDUAN=[
+ ['Panduan Navigasi','Cara berpindah halaman dan slide di dalam media.',[
+  ['menu',`Klik tombol ${kFab} di pojok kiri atas untuk membuka panel navigasi. Anda dapat langsung berpindah ke halaman mana pun tanpa kembali ke Dashboard, dan progres tidak akan direset.`],
+  ['right',`<b>Pindah halaman</b> lewat bilah bawah: ${kL} <b>Sebelumnya</b> dan ${kR} <b>Selanjutnya</b>. Nama halaman tujuan selalu tertulis di tombol.`],
+  ['present','<b>Pindah slide</b> di dalam PPT memakai tombol <b>Slide</b> kiri dan kanan di bawah layar presentasi, geser layar, atau tombol ← → keyboard. Tombol ini tidak mengubah halaman.'],
+  ['grid','<b>Dashboard</b> menampilkan nama Anda, progres aktivitas wajib, dan pintasan ke setiap bagian.']]],
+ ['Panduan Penggunaan Website','Hal yang perlu diketahui selama belajar mandiri.',[
+  ['user','Masuk dengan <b>nama lengkap</b> dan <b>email</b>. Nama dipakai pada dashboard dan sertifikat. Pilih <b>Ganti peserta</b> di panel Menu bila perangkat dipakai orang lain.'],
+  ['phone','Progres <b>tersimpan otomatis</b> di browser perangkat ini. Gunakan browser dan perangkat yang sama untuk melanjutkan belajar.'],
+  ['check','<b>Aktivitas wajib</b>: Latihan Materi 1 (10 soal dan praktik copywriting), Latihan Materi 2 (10 soal), serta Praktik Besar pada Evaluasi Akhir. Latihan soal tuntas jika skor ≥ 70.'],
+  ['award','Progres dihitung dari aktivitas wajib yang selesai, bukan dari halaman yang dibuka. <b>Sertifikat</b> terbuka setelah progres mencapai 100%.'],
+  ['spk','Tombol <b>speaker</b> di pojok kanan atas untuk menyalakan atau mematikan suara.']]],
+ ['Panduan Fitur','Fitur interaktif yang akan Anda temui di setiap materi.',[
+  ['refresh','<b>Flip card</b> bertanda ikon putar di pojok kanan atas dan tulisan “Ketuk untuk membalik”. Klik untuk melihat penjelasan atau contoh; tanda ✓ muncul setelah kartu dibalik.'],
+  ['trophy','<b>Checkpoint slide</b>: titik pada bilah di bawah PPT menunjukkan slide yang sudah dibaca. Piala menyala saat Anda mencapai slide terakhir.'],
+  ['comment','<b>Agen COPDES</b> menemani Anda lewat dialog komik: memantik rasa ingin tahu, menjelaskan, dan mengarahkan praktik.'],
+  ['play','<b>Video YouTube</b> dimuat saat tombol putar diklik. Bila video tidak tampil, gunakan tombol <b>Buka di YouTube</b>.'],
+  ['quiz','<b>Latihan soal</b>: kerjakan semua soal, lalu tekan <b>Cek Jawaban</b> untuk melihat skor dan pembahasan.'],
+  ['shapes','<b>Editor desain</b> pada Sesi Praktik untuk menyusun Instagram Feed Anda sendiri, lalu kumpulkan hasilnya.']]]];
+S.S03=()=>({title:'Panduan',body:hero({title:'Panduan',desc:'Baca panduan berikut sebelum memulai pembelajaran mandiri.',icon:'info'})+wrap(PANDUAN.map(([t,d,items],n)=>secH(n+1,t,d)+`<div class="guide">${items.map((g,i)=>`<div class="g-item rv" style="--i:${i}"><span class="g-ico">${ic(g[0],22)}</span><p>${g[1]}</p></div>`).join('')}</div>`).join('')),
 });
 
 /* ================= S04 · Daftar Materi ================= */
@@ -303,12 +314,12 @@ secH(2,'Tujuan Copywriting','Pesan persuasif bekerja dalam empat arah. Klik seti
 comic('transisi',['Keempat tujuan itu diwujudkan oleh <b>tiga komponen copywriting</b>: headline, body copy, dan CTA.','Di halaman berikutnya kita bedah satu per satu, lengkap dengan contohnya pada poster nyata.'],'point')),
 });
 
-S.S08=()=>({title:'Komponen Copywriting',badge:'MATERI 1 · SLIDE',body:hero({tile:1,kicker:'MATERI 1 · COPYWRITING',title:'Komponen Copywriting',desc:'Setiap slide membahas satu komponen: pengertian, fungsi, ciri utama, dan contohnya langsung pada poster Radjak Hospital.',icon:'list'})+wrap(
+S.S08=()=>({title:'Komponen Copywriting',badge:'MATERI 1 · SLIDE',body:hero({tile:1,kicker:'MATERI 1 · COPYWRITING',title:'Komponen Copywriting',desc:'Setiap slide membahas satu komponen: pengertian, fungsi, ciri utama, dan contohnya langsung pada poster RS Kita.',icon:'list'})+wrap(
 comic('penjelasan',['Perhatikan bingkai berwarna pada poster di setiap slide. Bagian itulah yang menjalankan fungsi komponen tersebut.'],'board')+
 deck('d8','Komponen Copywriting',[
  sl('Tiga komponen',`<div class="sl-split kc"><div class="kc-l"><h2 class="kc-title">KOMPONEN COPYWRITING</h2><p class="kc-sub">Terdapat 3 komponen copywriting dalam 1 poster yang tersedia di samping.</p><div class="kc-pills">${COMP.map((c,i)=>`<div style="--hc:${c.hc}"><span>${i+1}.</span><b>${c.t}</b></div>`).join('')}</div></div><div class="sl-poster poster-wrap">${posterUpgrade()}</div></div>`,'dark'),
  ...COMP.map((c,i)=>sl(c.s,`<div class="sl-split kc"><div class="kc-l"><div class="kc-tag"><small>Komponen ${i+1}</small><b>${c.t}</b></div><p class="kc-def">${c.def}</p><div class="kc-2"><div class="kc-box"><span class="kc-lab">Fungsi ${c.s}</span><p>${c.fn}</p></div><div class="kc-box"><span class="kc-lab">Ciri Utama ${c.s}</span><ul>${c.ciri.map(x=>`<li>${x}</li>`).join('')}</ul></div></div><div class="kc-ex" style="--hc:${c.hc}"><span class="kc-ex-l">Contoh <b>${c.s}</b><br>Pada Poster :</span><div class="kc-ex-v up">${c.ex()}</div></div></div><div class="sl-poster poster-wrap hl-${c.k}">${posterUpgrade()}</div></div>`,'dark'))
-])+`<small class="muted center">Sumber gambar dicantumkan pada halaman Rujukan.</small>`+
+])+
 comic('penguatan',['Ingat urutannya: <b>headline</b> menarik perhatian, <b>body copy</b> menjelaskan, <b>CTA</b> mengajak bertindak.'],'stand')),
 init(el){initDeck(el,'d8')}});
 
@@ -353,7 +364,7 @@ const AIDA_P=[
 S.S10=()=>({title:'Penerapan AIDA',badge:'MATERI 1 · PENERAPAN',body:hero({tile:1,kicker:'MATERI 1 · COPYWRITING',title:'Penerapan Formula AIDA pada Poster',desc:'Lihat bagaimana setiap tahap AIDA muncul sebagai kalimat nyata pada poster feed Instagram Radjak Hospital.',icon:'chart'})+wrap(
 comic('penjelasan',['Di slide sebelumnya Anda sudah mengenal empat tahap AIDA.','Sekarang cocokkan setiap tahap dengan kalimatnya pada poster. <b>Warna kartu sama dengan warna bingkai pada poster</b>. Klik kartu untuk membaliknya.'],'board')+
 secH('✓','Penerapan AIDA pada poster','Feed Instagram Radjak Hospital: Waspada Abu Vulkanik.')+
-`<div class="two rev aida-ap"><div class="feed-col rv"><div class="poster-wrap aida-map f-a1" id="pw10">${posterAbu()}</div><div class="aida-leg">${AIDA_P.map((a,i)=>`<span style="--tc:${AIDA_C[i][0]}"><i>${a.L}</i>${a.n}</span>`).join('')}</div><small class="muted center">Sumber gambar dicantumkan pada halaman Rujukan.</small></div>
+`<div class="two rev aida-ap"><div class="feed-col rv"><div class="poster-wrap aida-map f-a1" id="pw10">${posterAbu()}</div><div class="aida-leg">${AIDA_P.map((a,i)=>`<span style="--tc:${AIDA_C[i][0]}"><i>${a.L}</i>${a.n}</span>`).join('')}</div></div>
 <div class="apf-list">${AIDA_P.map((a,i)=>flip(`<span class="stg-l">${a.L}</span><span class="apf-c"><span class="kick">TAHAP ${i+1} · ${a.n.toUpperCase()}</span><span class="fb-q">“${a.q}”</span><small>${ic('eye',12)} Letak pada poster: ${a.bag}</small></span>`,`<span class="kick">MENGAPA TERMASUK ${a.n.toUpperCase()}?</span><p>${a.why}</p><small><b>Tujuan tahap:</b> ${a.goal}</small>`,`apf rv" data-p="${a.p}" style="--i:${i};--tc:${AIDA_C[i][0]};--tb:${AIDA_C[i][1]}`)).join('')}</div></div>`+
 note(`${ic('info',18)}<span>Urutan letak pada poster tidak harus sama dengan urutan AIDA. Di poster ini, <b>Desire</b> justru berada tepat di bawah judul. Yang penting, keempat tahap hadir dan saling mendukung.</span>`)+
 comic('arahan',['Sudah paham AIDA? Saatnya menguji pemahaman Materi 1 lewat 10 soal pilihan ganda.'],'point')),
@@ -493,7 +504,7 @@ init(el){const src=st.practice.m1||st.pdraft||{};let f=src.f||'';const h=$('#pr-
  upd();showModel()}});
 
 /* ================= MATERI 2 · DESAIN VISUAL ================= */
-const jadwalPost=(cls='')=>`<div class="post jadwal ${cls}"><div class="j-band"><span class="p-logo">${ic('plus',11)}</span>${D.brand}</div><b class="j-head">Perubahan Jadwal Poliklinik</b><span class="j-date">Mulai Senin, 4 November 2026</span><div class="j-ill">${ILL.doctor}</div><div class="j-box"><b>Poliklinik Anak</b><span>${ic('clock',13)} Senin–Jumat · 08.00–14.00</span><span>${ic('comment',13)} Info: kanal resmi rumah sakit</span></div><span class="j-cta">Cek Jadwal Lengkap</span></div>`;
+const jadwalPost=(cls='')=>`<div class="post jadwal ${cls}"><div class="j-band"><img class="p-logo rs-logo" src="assets/img/logo-rs.png" alt="">${D.brand}</div><b class="j-head">Perubahan Jadwal Poliklinik</b><span class="j-date">Mulai Senin, 4 November 2026</span><div class="j-ill">${ILL.doctor}</div><div class="j-box"><b>Poliklinik Anak</b><span>${ic('clock',13)} Senin–Jumat · 08.00–14.00</span><span>${ic('comment',13)} Info: kanal resmi rumah sakit</span></div><span class="j-cta">Cek Jadwal Lengkap</span></div>`;
 /* Elemen dasar visual: [nama, ikon, pengertian, penerapan pada feed contoh, posisi titik pada feed (x%,y%)] */
 const EL=[['Warna','palette','Membangun suasana dan membedakan informasi.','Pita atas dan tombol memakai ungu identitas rumah sakit, sedangkan teks gelap di atas latar terang tetap kontras dan mudah dibaca.',[93,5]],
  ['Tipografi','type','Pemilihan jenis, ukuran, dan ketebalan huruf.','Judul “Perubahan Jadwal Poliklinik” dibuat paling besar dan tebal, sedangkan tanggal dan jam memakai huruf lebih kecil.',[90,19]],
@@ -842,13 +853,8 @@ S.S28=()=>{const f=st.final;if(!f)return{title:'Hasil Praktik',body:hero({tile:1
    };
   draw(stale?`<p class="warnp">${ic('info',15)} Desain sudah direvisi setelah dikumpulkan. Kumpulkan kembali versi terbaru.</p>`:'')}}};
 
-/* ================= S24 · Congratulations ================= */
-S.S24=()=>{const ok=allDone(),u=st.user||{name:''};
- const remain=`<ol class="act-list">${ACTS.map(a=>`<li class="${st.act[a.k]?'ok':''}"><span class="al-s">${ic(st.act[a.k]?'check':'clock',15)}</span><span>${a.t}</span>${st.act[a.k]?'':`<button class="btn o sm" data-go="${a.go}">Kerjakan</button>`}</li>`).join('')}</ol>`;
- return{top:false,body:`<section class="in-hero end"><div class="in-layers" aria-hidden="true"><span class="in-orb a" data-depth="30"></span><span class="in-orb b" data-depth="-40"></span>${ok?Array.from({length:26},(_,i)=>`<span class="conf" data-depth="${(i%5-2)*14}" style="left:${(i*37)%100}%;top:${(i*53)%90}%;--c:${['#6D28D9','#8B5CF6','#C4B5FD','#E5484D','#F6C14A'][i%5]};--d:${(i%7)*.4}s"><i></i></span>`).join(''):''}<svg class="in-wave w2" data-depth="22" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="M0 240 C300 190 520 300 820 250 S1260 190 1440 230 V320 H0Z"/></svg></div>
-<div class="end-in"><div class="end-char" data-depth="-14">${char(ok?'wave':'point')}</div><div class="end-card">${ok?`<span class="kicker dark">${ic('trophy',14)} PROGRES 100%</span><h1>Congratulations!</h1><p>Selamat, <b>${esc(u.name)}</b>! Anda telah menyelesaikan seluruh aktivitas wajib: Latihan Materi 1, Latihan Materi 2, dan Praktik Besar. Sertifikat Anda sudah dapat diunduh.</p><div class="end-stats"><span><b>${st.quiz.m1q?st.quiz.m1q.best:'-'}</b><small>Latihan Materi 1</small></span><span><b>${st.quiz.m2q?st.quiz.m2q.best:'-'}</b><small>Latihan Materi 2</small></span><span><b>${ic('check',22)}</b><small>Praktik Besar</small></span></div><div class="row">${D.waUrl?`<a class="btn o" href="${D.waUrl}" target="_blank" rel="noopener">${ic('comment',18)} WhatsApp Group</a>`:''}</div>`
- :`<span class="kicker dark">${ic('clock',14)} PROGRES ${pct()}%</span><h1>Hampir sampai!</h1><p>Halaman Congratulations dan sertifikat terbuka setelah seluruh aktivitas wajib selesai. Selesaikan aktivitas berikut:</p>${remain}`}</div></div></section>`,
- init(){if(ok){A.sfx('applause')}}}};
+/* ================= S24 · Congratulations: digabung ke S30 (Hasil Belajar) ================= */
+S.S24=()=>S.S30();
 
 /* ================= S29 · Sertifikat ================= */
 /* Template: assets/img/sertif.png (nama contoh dihapus) → js/cert-bg.js (data URL, aman dibuka dari file lokal) */
@@ -870,17 +876,20 @@ async function drawCert(){const W=1600,H=1131,cv=document.createElement('canvas'
  return cv}
 S.S29=()=>{if(!allDone())return{title:'Sertifikat',body:hero({tile:1,kicker:'SERTIFIKAT',title:'Sertifikat Terkunci',desc:`Sertifikat hanya dapat diakses setelah seluruh aktivitas wajib selesai dan progres mencapai 100%. Progres Anda saat ini ${pct()}%.`,icon:'lock'})+wrap(`<div class="card rv"><span class="kick">${ic('check',14)} AKTIVITAS WAJIB</span><ol class="act-list">${ACTS.map(a=>`<li class="${st.act[a.k]?'ok':''}"><span class="al-s">${ic(st.act[a.k]?'check':'clock',15)}</span><span>${a.t}</span>${st.act[a.k]?'':`<button class="btn o sm" data-go="${a.go}">Kerjakan</button>`}</li>`).join('')}</ol><div class="qbar big"><i style="width:${pct()}%"></i></div></div>`),};
  if(!st.cert){st.cert={no:`COPDES/${new Date().getFullYear()}/${Date.now().toString(36).toUpperCase().slice(-6)}`,at:new Date().toISOString()};save()}
- return{title:'Sertifikat',badge:'100%',body:hero({tile:1,kicker:'SERTIFIKAT',title:'Sertifikat Anda',desc:'Selamat! Unduh sertifikat dalam format PNG atau PDF.',icon:'award'})+wrap(`<div class="card cert rv"><div class="cert-img" id="cert-img"><div class="vcp-load">${ic('refresh',22)} Menyiapkan sertifikat…</div></div><div class="row center"><button class="btn" id="c-png">${ic('download',16)} Unduh PNG</button><button class="btn o" id="c-pdf">${ic('doc',16)} Unduh PDF</button></div></div>`),
+ return{title:'Sertifikat',badge:'100%',body:hero({tile:1,kicker:'SERTIFIKAT',title:'Sertifikat Anda',desc:'Selamat! Unduh sertifikat dalam format PNG atau PDF.',icon:'award'})+wrap(`<div class="card cert rv"><div class="cert-img" id="cert-img"><div class="vcp-load">${ic('refresh',22)} Menyiapkan sertifikat…</div></div><div class="row center"><button class="btn" id="c-png">${ic('download',16)} Unduh PNG</button><button class="btn o" id="c-pdf">${ic('doc',16)} Unduh PDF</button><button class="btn o" data-go="S30">${ic('left',16)} Hasil Belajar</button></div></div>`),
  init(el){let cv=null;const nm='sertifikat-copdes-'+slug(st.user.name);drawCert().then(c=>{cv=c;$('#cert-img',el).innerHTML=`<img src="${c.toDataURL('image/png')}" alt="Sertifikat penyelesaian pelatihan atas nama ${esc(st.user.name)}">`;A.sfx('chime')});
   $('#c-png',el).onclick=()=>{if(cv)dlPNG(cv,nm)};$('#c-pdf',el).onclick=()=>{if(cv)dlPDF(cv,nm)}}}};
 
 /* ================= S30 · Hasil Belajar ================= */
 S.S30=()=>{const p=pct(),q1=st.quiz.m1q,q2=st.quiz.m2q,sc=q=>q?`${q.best}`:'–';
- const rows=[['m1q','Latihan Materi 1 · 10 soal',q1?`Skor terbaik ${sc(q1)}`:'Belum dikerjakan','S11'],['m1p','Latihan Materi 1 · Praktik copywriting',st.practice.m1?`Formula ${st.practice.m1.f}`:'Belum dikerjakan','S12'],['m2q','Latihan Materi 2 · 10 soal',q2?`Skor terbaik ${sc(q2)}`:'Belum dikerjakan','S16'],['final','Sesi Praktik · Evaluasi Akhir',st.submit?`Dikumpulkan · ${st.submit.code}`:st.final?'Desain selesai, belum dikumpulkan':st.design?'Desain sedang dikerjakan':'Belum dikerjakan',st.final?'S28':'S23']];
- return{title:'Hasil Belajar',body:hero({tile:1,kicker:'HASIL BELAJAR',title:'Hasil Belajar',desc:'Pantau progres aktivitas wajib, nilai latihan, status praktik, dan akses sertifikat Anda.',icon:'chart',aside:`<div class="hub-mini"><span>${ring(p,100,150,10)}</span><div><b>${p}%</b><small>progres</small></div></div>`})+wrap(
- `<div class="res-stats">${[['quiz','Latihan Materi 1',sc(q1),q1&&q1.best>=70],['quiz','Latihan Materi 2',sc(q2),q2&&q2.best>=70],['shapes','Sesi Praktik',st.submit?'Selesai':'Belum',!!st.submit],['check','Aktivitas wajib',`${nDone()}/${ACTS.length}`,allDone()]].map((s,i)=>`<div class="rs rv ${s[3]?'ok':''}" style="--i:${i}"><span class="rs-ico">${ic(s[0],22)}</span><b>${s[2]}</b><small>${s[1]}</small></div>`).join('')}</div>
+ const qs=q=>q?(q.best>=70?`Skor terbaik ${q.best} · tuntas`:`Skor terbaik ${q.best} · belum tuntas (minimal 70)`):'Belum dikerjakan';
+ const rows=[['m1q','Latihan Materi 1 · 10 soal',qs(q1),'S11'],['m1p','Latihan Materi 1 · Praktik copywriting',st.practice.m1?`Formula ${st.practice.m1.f}`:'Belum dikerjakan','S12'],['m2q','Latihan Materi 2 · 10 soal',qs(q2),'S16'],['final','Sesi Praktik · Evaluasi Akhir',st.submit?`Dikumpulkan · ${st.submit.code}`:st.final?'Desain selesai, belum dikumpulkan':st.design?'Desain sedang dikerjakan':'Belum dikerjakan',st.final?'S28':'S23']];
+ const ok=allDone(),u=st.user||{name:''};
+ const congrats=ok?`<div class="congrats rv"><div class="cg-conf" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%92}%;--c:${['#FFD84D','#C4B5FD','#fff','#F97316','#8B5CF6'][i%5]};--d:${(i%7)*.35}s"></i>`).join('')}</div><div class="cg-char">${char('wave')}</div><div class="cg-txt"><span class="cg-tag">${ic('trophy',14)} PROGRES 100%</span><h2>Congratulations!</h2><p>Selamat, <b>${esc(u.name)}</b>! Anda telah menyelesaikan seluruh latihan materi dan Praktik Besar pada Evaluasi Akhir. Sertifikat Anda sudah dapat dilihat dan diunduh.</p><div class="row"><button class="btn big cg-btn" data-go="S29">${ic('award',20)} Lihat Sertifikat</button>${D.waUrl?`<a class="btn o cg-wa" href="${D.waUrl}" target="_blank" rel="noopener">${ic('comment',18)} WhatsApp Group</a>`:''}</div></div></div>`:'';
+ return{title:'Hasil Belajar',init(){if(ok)A.sfx('applause')},body:hero({tile:1,kicker:'HASIL BELAJAR',title:'Hasil Belajar',desc:'Pantau progres aktivitas wajib, nilai latihan, status praktik, dan akses sertifikat Anda.',icon:'chart',aside:`<div class="hub-mini"><span>${ring(p,100,150,10)}</span><div><b>${p}%</b><small>progres</small></div></div>`})+wrap(
+ congrats+`<div class="res-stats">${[['quiz','Latihan Materi 1',sc(q1),q1&&q1.best>=70],['quiz','Latihan Materi 2',sc(q2),q2&&q2.best>=70],['shapes','Sesi Praktik',st.submit?'Selesai':'Belum',!!st.submit],['check','Aktivitas wajib',`${nDone()}/${ACTS.length}`,allDone()]].map((s,i)=>`<div class="rs rv ${s[3]?'ok':''}" style="--i:${i}"><span class="rs-ico">${ic(s[0],22)}</span><b>${s[2]}</b><small>${s[1]}</small></div>`).join('')}</div>
  <div class="card rv"><span class="kick">${ic('check',14)} AKTIVITAS WAJIB</span><ol class="act-list">${rows.map(r=>`<li class="${st.act[r[0]]?'ok':''}"><span class="al-s">${ic(st.act[r[0]]?'check':'clock',15)}</span><span>${r[1]}<small class="al-d">${r[2]}</small></span><button class="btn o sm" data-go="${r[3]}">${st.act[r[0]]?'Lihat':'Kerjakan'}</button></li>`).join('')}</ol><div class="qbar big"><i style="width:${p}%"></i></div></div>
- <div class="duo"><div class="card cert-cta rv ${allDone()?'open':''}"><span class="kick">${ic(allDone()?'award':'lock',14)} SERTIFIKAT</span><p>${allDone()?'Selamat! Seluruh aktivitas wajib selesai. Sertifikat Anda siap diunduh.':`Sertifikat terbuka setelah progres mencapai 100%. Progres Anda saat ini ${p}%.`}</p><button class="btn" data-go="${allDone()?'S29':'S30'}" ${allDone()?'':'disabled'}>${ic('award',16)} Lihat Sertifikat</button></div>
+ <div class="duo">${ok?'':`<div class="card cert-cta rv"><span class="kick">${ic('lock',14)} SERTIFIKAT</span><p>Tombol <b>Lihat Sertifikat</b> muncul setelah semua latihan materi dan Praktik Besar selesai. Progres Anda saat ini ${p}%.</p></div>`}
  <div class="card rv" style="--i:1"><span class="kick">${ic('list',14)} RANGKUMAN MATERI</span><p class="muted">Ulangi poin penting Materi 1–3 sebelum mengerjakan Sesi Praktik.</p><button class="btn o" data-go="S22">${ic('list',16)} Buka Rangkuman</button></div></div>`),
  }};
 
@@ -889,12 +898,12 @@ S.S25=()=>({title:'Rujukan',body:hero({kicker:'DAFTAR PUSTAKA',title:'Referensi'
 });
 
 /* ================= S26 · Pengembang ================= */
-S.S26=()=>({title:'Pengembang',body:hero({kicker:'TIM PENGEMBANG MPI COPDES',title:D.teamLabel.replace('·','-'),desc:D.institusi,icon:'users'})+wrap(`<div class="team">${D.team.map((m,i)=>`<div class="card tm rv tilt" style="--i:${i}"><span class="av">${m.n.replace(/[\[\]]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('')}</span><b>${m.n}</b><small>NIM ${m.nim}</small></div>`).join('')}</div>
+S.S26=()=>({title:'Pengembang',body:hero({kicker:'TIM PENGEMBANG MPI COPDES',title:D.teamLabel.replace('·','-'),desc:D.institusi,icon:'users'})+wrap(`<div class="team">${D.team.map((m,i)=>`<div class="card tm rv tilt" style="--i:${i}">${m.foto?`<img class="av ph" src="${m.foto}" alt="Foto ${m.n}" loading="lazy">`:`<span class="av">${m.n.replace(/[\[\]]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('')}</span>`}<b>${m.n}</b><small>NIM ${m.nim}</small></div>`).join('')}</div>
 <div class="card dosen rv"><span class="kick">DOSEN PENGAMPU</span>${D.dosen.map(d=>`<p>${ic('user',18)} ${d}</p>`).join('')}<small class="muted">Mata kuliah Pengembangan Multimedia Pembelajaran · Kelas B 2024</small></div>`),
 });
 
 /* ---------- aksi global ---------- */
-document.addEventListener('click',e=>{const fl=e.target.closest('.flip');if(fl){const on=fl.classList.toggle('on');fl.setAttribute('aria-pressed',on);A.sfx('flip');return}
+document.addEventListener('click',e=>{const fl=e.target.closest('.flip');if(fl){const on=fl.classList.toggle('on');fl.classList.add('seen');fl.setAttribute('aria-pressed',on);A.sfx('flip');return}
  const g=e.target.closest('[data-go]');if(g&&!g.disabled){A.sfx('click');const t=$('#toast');if(t&&t.contains(g))t.classList.remove('show');goTo(g.dataset.go);return}
  const a=e.target.closest('[data-act]');if(!a)return;
  if(a.dataset.act==='sound'){A.toggle();$$('[data-act=sound]').forEach(b=>b.innerHTML=spk())}

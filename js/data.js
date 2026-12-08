@@ -57,10 +57,10 @@ videos:{
 imgSources:'[Sitasi poster Radjak Hospital dan gambar contoh S17–S19 menyusul]',
 
 team:[
-  {n:'Nadira Zahra Deasyanti',nim:'1101624006'},
-{n:'Nadya Raisa Alifah Aditya',nim:'1101624034'},
-{n:'Nazwa Nayla Azzahra',nim:'1101624097'},
-{n:'Saidah Syafira Dwiyanti',nim:'1101624090'}
+  {n:'Nadya Raisa Alifah Aditya',nim:'1101624034',foto:'assets/img/team/nadya.jpg'},
+  {n:'Saidah Syafira Dwiyanti',nim:'1101624090',foto:'assets/img/team/saidah.jpg'},
+  {n:'Nadira Zahra Deasyanti',nim:'1101624006',foto:'assets/img/team/nadira.jpg'},
+  {n:'Nazwa Nayla Azzahra',nim:'1101624097',foto:'assets/img/team/nazwa.jpg'}
 ],
 dosen:['Kunto Imbar Nursetyo, S.Pd., M.Pd.','Resti Utami, M.Pd.'],
 
